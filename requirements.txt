@@ -7,7 +7,7 @@ azure-storage-blob==12.23.1
 # mcp is pulled in transitively by fastmcp; pinned here because mcp_client_test.py
 # imports the client directly (mcp.client.stdio).
 mcp==2.4.1
-# Tool-call tracing (observability.py). Only imported when LANGSMITH_TRACING=true.
+# Tool-call tracing (configure_mcp in server.py). Only imported when LANGSMITH_TRACING=true.
 langsmith==0.18.3
 # Needed by sif/config/constants.py (load_dotenv) for the pipeline config. The
 # server itself does not import it — server.py reads os.environ directly and

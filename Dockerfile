@@ -12,7 +12,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY server.py observability.py ./
+COPY server.py .
 
 # Default port for local `docker run`; App Service overrides $PORT at runtime.
 ENV PORT=8000

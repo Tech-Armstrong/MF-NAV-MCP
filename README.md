@@ -10,7 +10,6 @@ Tested with `fastmcp==4.2.11`, `mcp==2.4.1`, `duckdb==1.5.4`, `python-dateutil==
 ## Files
 
     server.py            the MCP server (all tool logic)
-    observability.py     optional LangSmith tracing of tool calls
     make_sample_data.py  SYNTHETIC fixture generator — dev/smoke-test only
     requirements.txt     pinned deps
 
@@ -113,9 +112,9 @@ and errors. It is off by default. To turn it on, add these application settings
     LANGSMITH_API_KEY     <key>
     LANGSMITH_PROJECT     mf-mcp      # or LANGSMITH_AGENT_ID + LANGSMITH_AGENT_ENVIRONMENT
 
-The startup log prints `LangSmith tool tracing is on.` when it is active.
+This uses LangSmith's built-in `configure_mcp()`, called in `server.py`.
 Arguments and results leave your infrastructure; set `LANGSMITH_HIDE_INPUTS=true`
-and `LANGSMITH_HIDE_OUTPUTS=true` to send only tool name, timing and errors.
+and `LANGSMITH_HIDE_OUTPUTS=true` to send only tool name, timing and whether the call failed.
 
 Two limits: many tools report a bad fund or period as an `error` row inside a
 normal result, and those calls count as successes in LangSmith. All teammates

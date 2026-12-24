@@ -64,7 +64,7 @@ Configuration (environment variables)
                          hosting.
 
     LANGSMITH_TRACING    "true" records every tool call in LangSmith; needs
-                         LANGSMITH_API_KEY. Off by default. See observability.py.
+                         LANGSMITH_API_KEY. Off by default. See .env.example.
 
 Run
 ---
@@ -91,8 +91,6 @@ from typing import Optional, Union
 import duckdb
 from dateutil.relativedelta import relativedelta
 from fastmcp import FastMCP
-
-from observability import setup_tracing
 
 # ── configuration ─────────────────────────────────────────────────────────────
 
@@ -992,8 +990,13 @@ def _build_auth():
 
 # ── MCP app + tools ─────────────────────────────────────────────────────────────
 
+# LangSmith's built-in MCP tracing. It patches the mcp package, so it must run
+# before the server is created.
+if os.environ.get("LANGSMITH_TRACING") == "true":
+    from langsmith.integrations.mcp import configure_mcp
+    configure_mcp()
+
 mcp = FastMCP("nav-analytics", auth=_build_auth())
-setup_tracing(mcp)  # no-op unless LANGSMITH_TRACING=true
 
 
 @mcp.tool()
