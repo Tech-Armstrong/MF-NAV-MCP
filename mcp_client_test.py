@@ -67,7 +67,7 @@ def dump_result(label: str, result) -> None:
     real serialized payload, including how date objects came across.
     """
     print(f"\n--- {label} ---")
-    if getattr(result, "isError", False):
+    if getattr(result, "is_error", False):
         print("  isError: True")
     for block in result.content:
         text = getattr(block, "text", None)
@@ -91,14 +91,14 @@ async def main() -> None:
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
             init = await session.initialize()
-            print(f"Connected. Server: {init.serverInfo.name} v{init.serverInfo.version}")
+            print(f"Connected. Server: {init.server_info.name} v{init.server_info.version}")
 
             # 1) Schemas — what a client sees when deciding which tool to call.
             tools = await session.list_tools()
             print(f"\n=== tools/list -> {len(tools.tools)} tools ===")
             for t in tools.tools:
-                props = (t.inputSchema or {}).get("properties", {})
-                required = (t.inputSchema or {}).get("required", [])
+                props = (t.input_schema or {}).get("properties", {})
+                required = (t.input_schema or {}).get("required", [])
                 print(f"  {t.name}({', '.join(props)})  required={required}")
 
             # The Union[str, list[str]] hint on get_fund_returns is the schema
@@ -106,7 +106,7 @@ async def main() -> None:
             gfr = next((t for t in tools.tools if t.name == "get_fund_returns"), None)
             if gfr:
                 print("\n=== get_fund_returns inputSchema ===")
-                print(json.dumps(gfr.inputSchema, indent=2))
+                print(json.dumps(gfr.input_schema, indent=2))
 
             # 2) No-arg call.
             dump_result("list_categories()", await session.call_tool("list_categories", {}))
@@ -166,7 +166,7 @@ async def main() -> None:
             # 9) Connection still alive after an error? Proves the shared DuckDB
             #    handle and the session both survived step 7.
             after = await session.call_tool("list_categories", {})
-            ok = not getattr(after, "isError", False)
+            ok = not getattr(after, "is_error", False)
             print(f"\n=== connection alive after error: {ok} ===")
 
     print("\nDone — server exited cleanly.")

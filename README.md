@@ -5,11 +5,12 @@ tools, querying **parquet** data through **DuckDB** — local files or Azure Blo
 No external package or framework of yours is required. The server runs only
 read-only `SELECT`s and never fabricates data.
 
-Tested with `mcp==1.28.1`, `duckdb==1.5.4`, `python-dateutil==2.9.0.post0`.
+Tested with `fastmcp==4.2.11`, `mcp==2.4.1`, `duckdb==1.5.4`, `python-dateutil==2.9.0.post0`.
 
 ## Files
 
-    server.py            the MCP server (all tool logic; self-contained)
+    server.py            the MCP server (all tool logic)
+    observability.py     optional LangSmith tracing of tool calls
     make_sample_data.py  SYNTHETIC fixture generator — dev/smoke-test only
     requirements.txt     pinned deps
 
@@ -101,6 +102,24 @@ In claude.ai → **Settings → Connectors → Add custom connector** → paste:
 Complete the Entra sign-in when prompted. The 5 NAV tools then appear in the
 connector picker in any chat. (Personal claude.ai plans can't push org-wide, so
 each teammate does this once — but that's the whole setup.)
+
+## Observability (LangSmith)
+
+Every tool call can be recorded in LangSmith with its arguments, result, latency
+and errors. It is off by default. To turn it on, add these application settings
+(or environment variables locally) and restart:
+
+    LANGSMITH_TRACING     true
+    LANGSMITH_API_KEY     <key>
+    LANGSMITH_PROJECT     mf-mcp      # or LANGSMITH_AGENT_ID + LANGSMITH_AGENT_ENVIRONMENT
+
+The startup log prints `LangSmith tool tracing is on.` when it is active.
+Arguments and results leave your infrastructure; set `LANGSMITH_HIDE_INPUTS=true`
+and `LANGSMITH_HIDE_OUTPUTS=true` to send only tool name, timing and errors.
+
+Two limits: many tools report a bad fund or period as an `error` row inside a
+normal result, and those calls count as successes in LangSmith. All teammates
+share one OAuth client, so runs do not show who made the call.
 
 ## Register with a local client (stdio)
 

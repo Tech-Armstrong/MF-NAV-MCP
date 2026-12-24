@@ -63,6 +63,9 @@ Configuration (environment variables)
                          UNAUTHENTICATED — fine for local testing, not for public
                          hosting.
 
+    LANGSMITH_TRACING    "true" records every tool call in LangSmith; needs
+                         LANGSMITH_API_KEY. Off by default. See observability.py.
+
 Run
 ---
     python server.py                 # streamable HTTP (for the claude.ai connector)
@@ -88,6 +91,8 @@ from typing import Optional, Union
 import duckdb
 from dateutil.relativedelta import relativedelta
 from fastmcp import FastMCP
+
+from observability import setup_tracing
 
 # ── configuration ─────────────────────────────────────────────────────────────
 
@@ -988,6 +993,7 @@ def _build_auth():
 # ── MCP app + tools ─────────────────────────────────────────────────────────────
 
 mcp = FastMCP("nav-analytics", auth=_build_auth())
+setup_tracing(mcp)  # no-op unless LANGSMITH_TRACING=true
 
 
 @mcp.tool()

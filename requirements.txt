@@ -1,4 +1,4 @@
-fastmcp==3.4.11
+fastmcp==4.2.11
 duckdb==1.5.4
 python-dateutil==2.9.0.post0
 # Reads parquet from Azure Blob via the SDK (verifies TLS against certifi), so we
@@ -6,7 +6,9 @@ python-dateutil==2.9.0.post0
 azure-storage-blob==12.23.1
 # mcp is pulled in transitively by fastmcp; pinned here because mcp_client_test.py
 # imports the client directly (mcp.client.stdio).
-mcp==1.30.0
+mcp==2.4.1
+# Tool-call tracing (observability.py). Only imported when LANGSMITH_TRACING=true.
+langsmith==0.18.3
 # Needed by sif/config/constants.py (load_dotenv) for the pipeline config. The
 # server itself does not import it — server.py reads os.environ directly and
 # mcp_client_test.py ships its own minimal .env reader.
